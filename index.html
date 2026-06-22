@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>שאלון חופשה</title>
+<style>
+  :root {
+    --bg: #f6f5f0;
+    --card: #ffffff;
+    --text: #2c2c2a;
+    --muted: #5f5e5a;
+    --accent: #185fa5;
+    --accent-bg: #e6f1fb;
+    --border: rgba(0,0,0,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    line-height: 1.6;
+  }
+  .container {
+    background: var(--card);
+    border-radius: 18px;
+    border: 0.5px solid var(--border);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    width: 100%;
+    max-width: 460px;
+    padding: 2rem 1.75rem;
+  }
+  h1 { font-size: 26px; font-weight: 600; margin-bottom: 0.5rem; }
+  h2 { font-size: 20px; font-weight: 600; line-height: 1.5; margin-bottom: 1.5rem; }
+  p { font-size: 16px; color: var(--muted); }
+  .icon-circle {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--accent-bg);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.25rem; font-size: 30px;
+  }
+  .center { text-align: center; }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 12px;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    font-size: 16px;
+    padding: 12px 32px;
+    font-weight: 500;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 0.5px solid var(--border);
+    font-size: 15px;
+    padding: 10px 28px;
+  }
+  .btn-secondary:hover { background: var(--bg); }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    text-align: right;
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    font-size: 16px;
+    padding: 15px 18px;
+    width: 100%;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .opt:hover { background: var(--accent-bg); border-color: var(--accent); }
+  .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
+  .track { flex: 1; height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s; }
+  .counter { font-size: 14px; color: var(--muted); min-width: 44px; text-align: left; }
+  .hidden { display: none; }
+  .result-label { font-size: 14px; color: var(--muted); margin-bottom: 0.25rem; }
+  .result-text { max-width: 360px; margin: 0 auto 1.75rem; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div id="intro" class="center">
+    <div class="icon-circle">✈️</div>
+    <h1>שאלון חופשה</h1>
+    <p style="margin-bottom: 1.75rem;">ענה על 10 שאלות כיפיות ונגלה איזו חופשה הכי מתאימה לך!</p>
+    <button class="btn-primary" onclick="startQuiz()">בואו נתחיל</button>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <div class="progress-row">
+      <div class="track"><div id="bar" class="fill" style="width:10%"></div></div>
+      <span id="counter" class="counter">1 / 10</span>
+    </div>
+    <h2 id="qtext"></h2>
+    <div id="options" class="options"></div>
+  </div>
+
+  <div id="result" class="hidden center"></div>
+
+</div>
+
+<script>
+const questions = [
+  { q: "מה הכי כיף לך לעשות בחופשה?", a: [
+    { t: "לשחק במים ולקפוץ לגלים", s: { sun: 2 } },
+    { t: "לטייל בעיר ולגלות דברים מגניבים", s: { city: 2 } },
+    { t: "להרפתקה בטבע ולטפס למקומות", s: { adv: 2 } } ] },
+  { q: "באיזה פארק היית הכי רוצה לבלות יום?", a: [
+    { t: "פארק מים עם מגלשות ענק", s: { sun: 2 } },
+    { t: "לונה פארק עם רכבות הרים", s: { city: 2 } },
+    { t: "פארק חבלים וזיפליין ביער", s: { adv: 2 } } ] },
+  { q: "איזו פעילות נשמעת לך הכי מגניבה?", a: [
+    { t: "שנורקלינג וצפייה בדגים", s: { sun: 2 } },
+    { t: "סיור על קורקינט חשמלי בעיר", s: { city: 2 } },
+    { t: "רכיבה על אופניים בשביל הרים", s: { adv: 2 } } ] },
+  { q: "מה היית בוחר לאכול בחופשה?", a: [
+    { t: "גלידה על שפת הים", s: { sun: 2 } },
+    { t: "שניצל וצ'יפס במסעדה כיפית", s: { city: 2 } },
+    { t: "על האש ופיקניק בטבע", s: { adv: 2 } } ] },
+  { q: "איך בא לך לזוז ממקום למקום?", a: [
+    { t: "ברגל בין החוף לבריכה", s: { sun: 2 } },
+    { t: "ברכבת או חשמלית מגניבה בעיר", s: { city: 2 } },
+    { t: "ברכבל שעולה במעלה ההר", s: { adv: 2 } } ] },
+  { q: "איזה מזג אוויר הכי בא לך?", a: [
+    { t: "חם ושמשי, מושלם לים", s: { sun: 2 } },
+    { t: "נעים וטוב לטיולים בעיר", s: { city: 2 } },
+    { t: "קצת קריר ורענן בטבע", s: { adv: 1 } } ] },
+  { q: "מה היית רוצה לראות בחופשה?", a: [
+    { t: "צבי ים ויצורים בים", s: { sun: 2 } },
+    { t: "מזרקות, אורות ובניינים ענקיים", s: { city: 2 } },
+    { t: "מפלים, הרים ונופים פראיים", s: { adv: 2 } } ] },
+  { q: "איזו אטרקציה הכי תפתה אותך?", a: [
+    { t: "שייט בסירה או קייאק", s: { sun: 2 } },
+    { t: "גלגל ענק שרואים ממנו את כל העיר", s: { city: 2 } },
+    { t: "טיול ג'יפים בשטח", s: { adv: 2 } } ] },
+  { q: "איך בא לך לסיים יום כיפי?", a: [
+    { t: "לראות שקיעה על החוף", s: { sun: 2 } },
+    { t: "לטייל בעיר עם המון אורות וחנויות", s: { city: 2 } },
+    { t: "לשבת מול מדורה אחרי יום הרפתקה", s: { adv: 2 } } ] },
+  { q: "מה הכי חשוב לך ביעד?", a: [
+    { t: "חופים ומים כיפיים", s: { sun: 2 } },
+    { t: "המון אטרקציות ופעילות בעיר", s: { city: 2 } },
+    { t: "טבע, הרפתקאות ודברים חדשים", s: { adv: 2 } } ] }
+];
+
+const results = {
+  sun: { icon: "🏖️", title: "חופשת ים וכיף במים", text: "אתה הכי אוהב מים, שמש וחופים! היעד שהכי מתאים לך הוא פאפוס שבקפריסין — חופים יפים, פארק מים ושנורקלינג." },
+  city: { icon: "🎡", title: "חופשת עיר ואטרקציות", text: "אתה אוהב ערים שוקקות עם המון אטרקציות! היעד שהכי מתאים לך הוא בודפשט שבהונגריה — לונה פארק, גלגל ענק ודברים מגניבים בכל פינה." },
+  adv: { icon: "⛰️", title: "חופשת הרפתקה וטבע", text: "אתה אוהב הרפתקאות, טבע ואקשן! היעד שהכי מתאים לך הוא באטומי שבגאורגיה — הרים, רכבלים, ג'יפים ומסלולים מרגשים." }
+};
+
+let current = 0;
+const score = { sun: 0, city: 0, adv: 0 };
+
+function startQuiz() {
+  document.getElementById("intro").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  render();
+}
+
+function render() {
+  const item = questions[current];
+  document.getElementById("qtext").textContent = item.q;
+  document.getElementById("counter").textContent = (current + 1) + " / 10";
+  document.getElementById("bar").style.width = ((current + 1) / 10 * 100) + "%";
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  const shuffled = item.a.slice();
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  shuffled.forEach(opt => {
+    const b = document.createElement("button");
+    b.textContent = opt.t;
+    b.className = "opt";
+    b.onclick = () => choose(opt.s);
+    box.appendChild(b);
+  });
+}
+
+function choose(s) {
+  for (const k in s) score[k] += s[k];
+  current++;
+  if (current < questions.length) render();
+  else showResult();
+}
+
+function showResult() {
+  document.getElementById("quiz").classList.add("hidden");
+  const winner = Object.keys(score).reduce((a, b) => score[a] >= score[b] ? a : b);
+  const r = results[winner];
+  const el = document.getElementById("result");
+  el.classList.remove("hidden");
+  el.innerHTML =
+    '<div class="icon-circle">' + r.icon + '</div>' +
+    '<p class="result-label">ההמלצה שלנו בשבילך</p>' +
+    '<h1>' + r.title + '</h1>' +
+    '<p class="result-text">' + r.text + '</p>' +
+    '<button class="btn-secondary" onclick="restart()">התחל מחדש</button>';
+}
+
+function restart() {
+  current = 0;
+  score.sun = 0; score.city = 0; score.adv = 0;
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("intro").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
